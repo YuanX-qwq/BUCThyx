@@ -2,6 +2,19 @@
 
 本仓库用于存放 AI/科研工具作品。
 
+## analysis-pipeline
+
+多步骤科研数据分析 Skill：五阶段一条命令——**导入与字段对齐 → 清洗 → 统计 → 可视化 → 报告数字回填**。每个阶段写自己的台账（状态、输入签名、产物、指标、耗时、类型化错误），下游三个阶段都只读 ingest 物化出的那一份统一 UTF-8 CSV，所以「换台机器同一个数」不是承诺而是结构。清洗只标记不插补、不删异常值，行数账本 152→150 可对账；统计先跑分布与方差齐性再决定 Welch/Student/Mann-Whitney/ANOVA，并做 Holm 多重比较；图从「意图 × 数据形态」选，导出后回读 SVG 做 12 项检查；报告的数字全部来自 `numbers.json`（value/display/unit/source/rule），渲染后审计 10 项——占位符、逐字出现、p 与检验一致、图检通过，不过审计就整链失败而不发漂移的报告。支持 `--resume`（输入哈希 + 代码哈希）、`--audit`（不重跑复核）、`--fail-at`（恢复演练）；同输入两次运行四个产物文件逐字节一致。
+
+- 入口：[analysis-pipeline/SKILL.md](analysis-pipeline/SKILL.md)
+- 编排器：[analysis-pipeline/pipeline.py](analysis-pipeline/pipeline.py)（纯标准库；`--resume` / `--only` / `--start-from` / `--audit` / `--fail-at`）
+- 文档：[阶段契约](analysis-pipeline/docs/pipeline.md)｜[字段对齐](analysis-pipeline/docs/field-alignment.md)｜[报告与数字回填](analysis-pipeline/docs/report.md)｜[失败与恢复](analysis-pipeline/docs/failures.md)｜[边界](analysis-pipeline/docs/limits.md)
+- 最小示例：[analysis-pipeline/examples/sample_case/](analysis-pipeline/examples/sample_case/)（合成脏数据 + `expected_summary.json`，非正式案例结果）
+- 自测：10 个夹具（脏 iris、concrete、SQLite 双表、GB18030、内联表、5 行、20k 行、混合量纲 partial、仅表头 `NO_ROWS`、0 字节 `NO_TABLE`）期望值与实测 10/10 一致
+- 与基础 Agent 的差别：不只给结论，还给「丢了多少行、用了哪个检验、正文数字来自哪张表」三条可当场复核的链
+
+同步自 Bohrium 挑战「科研多步骤数据分析 Skill」（agent-6aefb2fd）的提交包。
+
 ## publication-figures
 
 可投稿图件生成 Skill：从观测表到出版级图件的一条可复核链条——口径先定（表头单位剥离、哨兵与不可解析记号转缺失并逐格留痕、重复行去重、多表按共享键连接）、按「分析意图 × 数据形状」选图并写明拒绝理由（饼图/雷达/双轴/3D/词云明确拒绝）、编码有约束（位置与长度优先、柱从零起、跨度≥2 个数量级才上对数轴、分类>8 分面、矩阵≤12 变量且不聚类）、图注自生成（画了什么/分面/n/单位/误差线定义/检验与统计量/残余不确定性七槽位）、导出双后端（毫米画布 SVG + 300 dpi PNG，同一场景图渲染，字体名入档，缺字体只出 SVG 并如实告警），最后 12 项检查**从导出文件回读**：`mark_matches_data` 把每个图元的 `data-value` 按记录的坐标变换反投影，偏差必须 < 0.6 mm——裁剪、翻转、错位、柱高与数据不符这类「图还漂亮但已经错了」的问题一次性抓住。
