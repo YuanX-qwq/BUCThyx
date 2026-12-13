@@ -1,0 +1,31 @@
+reps=30, comparisons=29
+  anova_F          max |diff| or rel = 4.441e-16
+  anova_p          max |diff| or rel = 9.887e-14
+  chi2             max |diff| or rel = 1.689e-16
+  chi2_p           max |diff| or rel = 3.608e-16
+  fisher_p         max |diff| or rel = 8.674e-19
+  kruskal_H        max |diff| or rel = 6.756e-14
+  kruskal_p        max |diff| or rel = 1.106e-13
+  levene_F         max |diff| or rel = 1.110e-15
+  levene_p         max |diff| or rel = 7.139e-14
+  mwu_U            max |diff| or rel = 0.000e+00
+  mwu_p            max |diff| or rel = 2.220e-16
+  normaltest_K2    max |diff| or rel = 3.247e-15
+  normaltest_p     max |diff| or rel = 1.443e-15
+  ols_intercept    max |diff| or rel = 1.893e-15
+  ols_p            max |diff| or rel = 1.098e-16
+  ols_r2           max |diff| or rel = 9.992e-16
+  ols_slope        max |diff| or rel = 3.331e-16
+  paired_p         max |diff| or rel = 1.121e-12
+  paired_t         max |diff| or rel = 4.105e-16
+  pearson_p        max |diff| or rel = 6.994e-15
+  pearson_r        max |diff| or rel = 1.665e-16
+  spearman_p       max |diff| or rel = 4.441e-16
+  spearman_rho     max |diff| or rel = 1.110e-16
+  student_p        max |diff| or rel = 3.092e-12
+  student_t        max |diff| or rel = 3.331e-16
+  welch_df         max |diff| or rel = 4.154e-16
+  welch_p          max |diff| or rel = 4.131e-12
+  welch_t          max |diff| or rel = 3.331e-16
+  wilcoxon_p       max |diff| or rel = 2.220e-16
+ALL WITHIN 2e-6

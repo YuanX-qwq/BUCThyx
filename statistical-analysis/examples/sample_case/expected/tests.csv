@@ -1,0 +1,5 @@
+table,outcome,group,method,statistic,df,p_value,p_holm,n
+iris_dirty,SepalLength (cm),species,Kruskal-Wallis H (rank-based),114.44668328104966,2,0.0,0.0,149
+iris_dirty,SepalWidth (cm),species,Kruskal-Wallis H (rank-based),66.50925582313447,2,3.6637359812630166e-15,3.6637359812630166e-15,149
+iris_dirty,PetalLength (cm),species,one-way ANOVA,2322.3423639419498,2,7.53230507998986e-111,1.506461015997972e-110,148
+iris_dirty,PetalWidth (cm),species,Kruskal-Wallis H (rank-based),128.8588020254325,2,0.0,0.0,149

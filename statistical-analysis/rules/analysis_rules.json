@@ -1,0 +1,17 @@
+{
+  "alpha": 0.05,
+  "normality_alpha": 0.05,
+  "variance_alpha": 0.05,
+  "min_n_for_normality": 8,
+  "min_group_n": 2,
+  "max_group_levels": 8,
+  "outlier_iqr_k": 1.5,
+  "outlier_mad_k": 3.5,
+  "missing_warn_fraction": 0.2,
+  "missing_fail_fraction": 0.5,
+  "bootstrap_B": 2000,
+  "seed": 20240101,
+  "max_predictors": 8,
+  "top_correlations": 10,
+  "decimal_places": 4
+}

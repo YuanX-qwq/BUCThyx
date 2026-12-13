@@ -1,0 +1,20 @@
+{
+  "case_id": "iris-dirty-demo",
+  "task": "Do sepal and petal measurements differ between iris species? Report descriptive statistics, the appropriate test after checking normality and variance homogeneity, effect sizes and 95% confidence intervals, and explain what the result means practically. Handle missing values, outliers and duplicate records explicitly.",
+  "output_contract": {
+    "descriptive_statistics": "n, centre, spread, quantiles and shape per variable",
+    "hypothesis_tests": "test name, statistic, df, p-value and multiplicity adjustment",
+    "effect_sizes": "standardised effect size with interpretation",
+    "confidence_intervals": "95% interval for every key estimate",
+    "interpretation": "statistical vs practical meaning, caveats, human confirmation",
+    "cleaned_data": "cleaned table with a change log",
+    "quality_report": "QC checks and known gaps"
+  },
+  "group_column": "species",
+  "dictionary": {
+    "SepalLength (cm)": "sepal length in cm",
+    "SepalWidth (cm)": "sepal width in cm",
+    "PetalLength (cm)": "petal length in cm",
+    "PetalWidth (cm)": "petal width in cm"
+  }
+}

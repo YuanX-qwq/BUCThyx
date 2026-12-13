@@ -1,0 +1,21 @@
+{
+  "tables": {
+    "measurements": {
+      "columns": {
+        "subject_id": {"role": "id"},
+        "arm": {"role": "group", "levels": ["control", "treatment"]},
+        "sex": {"role": "group"},
+        "age_years": {"role": "predictor", "unit": "years"},
+        "il6_pg_ml": {"role": "outcome", "unit": "pg/mL",
+                      "missing_tokens": ["NA", "n.d.", "<LOD"]},
+        "crp_mg_l": {"role": "outcome", "unit": "mg/L"}
+      }
+    }
+  },
+  "_notes": [
+    "role drives behaviour: id, group, outcome, predictor, pair, time, ignore",
+    "unit is copied into descriptive_statistics[].unit",
+    "missing_tokens are added to the built-in sentinel list for this column",
+    "pair + order marks a within-subject design; without it the design is independent"
+  ]
+}

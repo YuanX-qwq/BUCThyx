@@ -2,6 +2,20 @@
 
 本仓库用于存放 AI/科研工具作品。
 
+## statistical-analysis
+
+研究统计分析与结果解读 Skill：从脏表到可复核的统计报告——分词元解析（千分位/小数逗号/单位/`<LOD`/哨兵）、去重与主键冲突登记、逐组正态性（D'Agostino-Pearson）与方差齐性（Brown-Forsythe Levene）、按设计与诊断选检验（Welch/Student/配对 t、Mann-Whitney、Wilcoxon、ANOVA/Welch ANOVA、Kruskal-Wallis、χ²/Yates、Fisher）、效应量（Hedges g、η²/ω²、ε²、rank-biserial、Cramér's V、R²）与 95% 区间、Holm 多重比较、异常值敏感性重跑、SVG 图表与 14 节报告；缺失不填补、异常值只标记、看到 p 值不换检验、未计算的合同字段写 `not_produced`。
+
+- 入口：[statistical-analysis/SKILL.md](statistical-analysis/SKILL.md)
+- 引擎：[statistical-analysis/scripts/analyze.py](statistical-analysis/scripts/analyze.py)（纯标准库，`--verify` 从清洗表重算复核）
+- 方法：[statistical-analysis/docs/method.md](statistical-analysis/docs/method.md)｜决策表：[docs/decisions.md](statistical-analysis/docs/decisions.md)｜边界：[docs/limits.md](statistical-analysis/docs/limits.md)
+- 最小示例：[statistical-analysis/examples/sample_case/](statistical-analysis/examples/sample_case/)（合成脏数据，非正式案例结果）
+- 本地对照：同一份脏表，朴素基线 101/152 行、把 setosa 的 PetalLength 均值算成 −18.11 并判「不显著」（p=0.26）；本作品 150/152 行、p<1e-16、η²=0.970 [0.963, 0.977]
+- 数值对照：与 SciPy 逐项比较 30 轮，全部误差 < 2e-6（[docs/crosscheck-report.txt](statistical-analysis/docs/crosscheck-report.txt)）
+- 自测：`python3 statistical-analysis/scripts/analyze.py --input statistical-analysis/examples/sample_case/input --output /tmp/sa && python3 statistical-analysis/scripts/analyze.py --verify --output /tmp/sa`
+
+同步自 Bohrium 挑战「统计分析与结果解读」（challenge-c0e1e220）的提交包。
+
 ## research-data-cleaning
 
 科研表格数据清洗与质量报告 Skill：按数据字典与清洗工单处理缺失值（空/NA、NM、ND、`<LOD`、`-999` 哨兵、无效文本，一律不填补）、异常值（物理上下限 + 稳健 MAD，只标记不改写）、重复记录（真实主键 + 大小写/空格/单位写法规范化，同键冲突不平均）、格式与单位（编码嗅探、分隔符、千分位、小数逗号、全角数字、科学计数法、同量纲换算，保留有效位且可逆），并产出与结果表逐项对账的数据质量报告；每个被改动/标记的单元格都留有「原值 → 规范值 → 原因 → 动作」记录。
