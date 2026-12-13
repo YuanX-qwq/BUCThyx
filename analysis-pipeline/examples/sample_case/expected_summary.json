@@ -1,0 +1,26 @@
+{
+  "fixture": "examples/sample_case (synthetic iris with 2 duplicate rows, 5 missing cells, 2 outliers)",
+  "note": "Self-test expectation, not an official case result. Regenerate with `python3 pipeline.py --input examples/sample_case --output <dir>` and compare the summary block.",
+  "expected": {
+    "status": "success",
+    "rows_in": 152,
+    "rows_out": 150,
+    "duplicates_dropped": 2,
+    "missing_marked": 5,
+    "outliers_flagged": 2,
+    "primary_table_reason": "4 outcome columns, group column present, 150 rows",
+    "tests": 19,
+    "figure_chart": "box_strip",
+    "figure_checks": "12/12",
+    "report_audit": "PASS",
+    "placeholders_filled": 20
+  },
+  "determinism": {
+    "claim": "two runs on the same input and code produce byte-identical report.md, numbers.json, report_audit.json and field_map.json",
+    "how_to_check": "run twice into different --output dirs and compare sha256"
+  },
+  "expected_failure_modes": {
+    "header_only_input": "NO_ROWS at ingest",
+    "zero_byte_csv": "NO_TABLE at ingest"
+  }
+}

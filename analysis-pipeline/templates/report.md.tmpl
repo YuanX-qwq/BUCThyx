@@ -1,0 +1,71 @@
+# 分析简报：{{case.id}}
+
+> 本简报由 `analysis-pipeline` 生成。正文中每个数字都来自 `numbers.json`，并可从 `cleaned/` 下
+> 的清洗表回算；`report_audit.json` 记录了一致性检查结果。样本量与检验结果对应同一次运行。
+
+## 1. 一句话结论
+
+对 **{{outcome.name}}** 按 **{{group.column}}** 分组：{{test.method}}，统计量 {{test.stat}}，
+{{test.p}}（Holm 校正后 {{test.p_holm}}），效应量 {{effect.value}}（{{effect.measure}}，量级 {{effect.magnitude}}）。
+是否具有实际意义见第 6 节，不要只看 p 值。
+
+## 2. 数据与口径
+
+- 输入盘点：{{fields.files}} 个文件，字段对齐问题 {{fields.conflicts}} 条（明细见 `field_map.json`）。
+- 读入 **{{rows.in}}** 行，清洗后进入分析 **{{rows.out}}** 行；删除完全重复记录 **{{rows.dup}}** 行。
+- 转为缺失并标记 **{{miss.n}}** 个单元格（不填补）；按稳健规则标记异常值 **{{outlier.n}}** 个（不删除）。
+- 行数变化的两端都可核对：`stages/02_clean.json` 的 `rows_in`/`rows_out` 与 `cleaned/` 下的表逐行一致。
+
+## 3. 清洗账本
+
+| 环节 | 规则 | 对本数据的影响 |
+|-|-|-|
+| 去重 | 整行完全一致才删除；同主键不同值不合并 | 删除 {{rows.dup}} 行 |
+| 缺失 | 空串、`NA`、`n.d.`、`-`、哨兵值 → 缺失并登记；不填补、不插值 | 标记 {{miss.n}} 个单元格 |
+| 异常值 | 稳健阈值（MAD）标记，保留原值 | 标记 {{outlier.n}} 个单元格 |
+| 单位与格式 | 表头单位剥离后单列登记；千分位、小数逗号、全角数字归一 | 见 `evidence/clean_quality_report.md` |
+
+## 4. 字段对齐
+
+`field_map.json` 给出每个文件、每张表、每一列的：原始表头、规范化名、单位、推断类型、样例值、
+样本内唯一值与缺失比例；跨表同名但单位/类型不一致的列单列为冲突，不静默合并。本轮冲突
+{{fields.conflicts}} 条，阅读报告时先看这一节，再决定能不能做跨表比较。
+
+## 5. 分组描述
+
+{{group_table}}
+
+表中 n、均值、标准差、中位数均由 `cleaned/` 下的清洗表直接计算，与图中元素同源。
+
+## 6. 统计与解释
+
+- 方法：{{test.method}}（前提检查见 `result.json` 的 `analysis.assumption_checks`）。
+- 统计量 {{test.stat}}，{{test.p}}，Holm 校正后 {{test.p_holm}}。
+- 效应量 {{effect.value}}（{{effect.measure}}），量级判定：{{effect.magnitude}}。
+- 解释边界：统计可检出 ≠ 实际重要；分组是否对应真实处理、样本是否独立、单位是否与记录一致，
+  仍需人工确认。完整表述见 `result.json` 的 `analysis.interpretation`。
+
+## 7. 图
+
+- 图型：{{fig.chart}}（选择理由与被拒绝的图型见 `evidence/figure_result.json`）。
+- 图件：`figures/fig1.svg`（矢量）与 `figures/fig1.png`（300 dpi）。
+- 图注：{{fig.caption}}
+- 质检：{{fig.checks}} 项检查通过，检查从导出的 SVG 回读，不依赖绘图代码自述。
+
+## 8. 不确定性与人工确认
+
+- 异常值只标记未删除，删与不删的敏感性分析见 `result.json`。
+- 缺失未填补，组间 n 不等即为真实缺失的证据。
+- 无法解释的列、失败的查询、跳过的文件都记录在 `result.json` 的 `uncertainty` 与 `limits`，
+  不做静默处理。
+
+## 9. 复现
+
+```bash
+python3 pipeline.py --input <input> --output <output>            # 全链路
+python3 pipeline.py --input <input> --output <output> --resume   # 断点续跑
+python3 pipeline.py --audit --output <output>                    # 只复核数字
+```
+
+运行账本：`run_log.jsonl`（每次引擎调用的参数、返回码、耗时）；阶段账本：`stages/`；
+输入指纹与版本：`result.json` 的 `provenance` 与 `input.signature`。
