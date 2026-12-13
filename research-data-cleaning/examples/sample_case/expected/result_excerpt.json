@@ -1,0 +1,101 @@
+{
+  "_note": "示例输出截取（由 examples/sample_case/input 实际运行生成）；仅演示接口，不是正式评测结果或标准答案。",
+  "schema": "rdc-result/v1",
+  "case_id": "sample-case-001",
+  "status": "success",
+  "summary": {
+    "n_tables": 1,
+    "n_rows_in": 22,
+    "n_rows_out": 19,
+    "n_duplicate_rows_dropped": 3,
+    "n_missing_marked": 6,
+    "n_invalid_marked": 1,
+    "n_conversions": 4,
+    "n_outlier_flags": 0,
+    "consistency": "PASS"
+  },
+  "tables": [
+    {
+      "table": "assay_results.csv",
+      "status": "cleaned",
+      "n_rows_in": 22,
+      "n_rows_out": 19,
+      "n_duplicate_rows_dropped": 3,
+      "n_duplicate_groups": 2,
+      "key_columns": [
+        "Sample ID",
+        "Timepoint"
+      ],
+      "encoding_detected": "utf-8-sig",
+      "delimiter": ";",
+      "notes": [
+        "分隔符 ';'，编码 utf-8-sig，22 行 × 7 列"
+      ],
+      "output": "cleaned_assay_results.csv"
+    }
+  ],
+  "contract_mapping": {
+    "cleaned_table": "清洗后主表（相对 output 目录）",
+    "field_issue_list": "字段级问题清单",
+    "duplicate_report": "重复组与取舍依据",
+    "unit_conversion_log": "换算/规范化映射（可逆）",
+    "quality_report": "质量报告 + 自检结果",
+    "summary": "处理摘要（行数/删除/缺失/换算/一致性）"
+  },
+  "quality_checks": [
+    {
+      "check": "cleaned_assay_results.csv: 行数与去重决策一致",
+      "result": "PASS",
+      "detail": "磁盘 19 行 / 记录 19 行"
+    },
+    {
+      "check": "cleaned_assay_results.csv: 无残留哨兵值",
+      "result": "PASS",
+      "detail": "命中 0 个 []"
+    },
+    {
+      "check": "cleaned_assay_results.csv: 测量列数值可解析（删失标记与保留的无效原值除外）",
+      "result": "PASS",
+      "detail": "不可解析 1 个 / 已记录无效原值 1 个（原始文本按原样保留，见 cell_status.csv）"
+    },
+    {
+      "check": "assay_results.csv:Sample ID: 空白计数与写出规则一致",
+      "result": "PASS",
+      "detail": "磁盘空白 0 / 预期 0（缺失 0，其中删失保留边界 0）"
+    },
+    {
+      "check": "assay_results.csv:Timepoint: 空白计数与写出规则一致",
+      "result": "PASS",
+      "detail": "磁盘空白 0 / 预期 0（缺失 0，其中删失保留边界 0）"
+    },
+    {
+      "check": "assay_results.csv:Value: 空白计数与写出规则一致",
+      "result": "PASS",
+      "detail": "磁盘空白 5 / 预期 5（缺失 6，其中删失保留边界 1）"
+    },
+    {
+      "check": "assay_results.csv:Replicate: 空白计数与写出规则一致",
+      "result": "PASS",
+      "detail": "磁盘空白 0 / 预期 0（缺失 0，其中删失保留边界 0）"
+    },
+    {
+      "check": "字段统计行数与输出表一致",
+      "result": "PASS",
+      "detail": "每个字段的 n_rows 等于该表输出行数"
+    }
+  ],
+  "artifacts": {
+    "cleaned_tables": [
+      "cleaned_assay_results.csv"
+    ],
+    "field_issues": "field_issues.csv",
+    "duplicates": "duplicates.csv",
+    "conversions": "conversions.csv",
+    "cell_status": "cell_status.csv",
+    "statistics": "statistics.csv",
+    "quality_report": "quality_report.md",
+    "figures": [
+      "figures/assay_results__Value_hist.svg"
+    ]
+  }
+}

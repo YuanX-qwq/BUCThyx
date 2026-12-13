@@ -1,0 +1,49 @@
+{
+  "_comment": "数据字典模板：复制到 <case>/dictionary.json 后按实际字段填写。单位/上下限/检出限/主键是清洗质量的关键。",
+  "dataset": "示例数据集名称",
+  "version": "1.0.0",
+  "source": "仪器导出 / 公开汇总表 / 论文附表",
+  "fields": [
+    {
+      "name": "Sample ID",
+      "type": "string",
+      "is_key": true,
+      "aliases": ["样品编号", "sample_id", "SampleID"],
+      "description": "唯一样品标识"
+    },
+    {
+      "name": "Timepoint",
+      "type": "string",
+      "is_key": true,
+      "aliases": ["时间点", "visit", "time"],
+      "description": "取样时间点，与 Sample ID 组成唯一主键"
+    },
+    {
+      "name": "Analyte",
+      "type": "string",
+      "description": "分析物名称"
+    },
+    {
+      "name": "Value",
+      "type": "float",
+      "unit": "mg/L",
+      "min": 0,
+      "max": 500,
+      "lod": 0.05,
+      "loq": 0.15,
+      "missing_codes": ["-999", "ND", "NM"],
+      "aliases": ["浓度", "conc", "measurement"],
+      "description": "测量值；标准单位 mg/L；低于 0.05 记为 <0.05"
+    },
+    {
+      "name": "Unit",
+      "type": "string",
+      "description": "原始单位（行级）"
+    },
+    {
+      "name": "Remark",
+      "type": "string",
+      "description": "备注（自由文本，不参与统计）"
+    }
+  ]
+}

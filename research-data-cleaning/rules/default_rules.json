@@ -1,0 +1,43 @@
+{
+  "version": "1.0.0",
+  "description": "字段级清洗规则默认值。可被 case 级 rules.json 覆盖；所有规则均为显式、可审计。",
+  "sentinels": ["-999", "-9999", "-99999", "-8888"],
+  "missing_token_policy": {
+    "blank_equivalent": ["", "NA", "N/A", "null", "-", "--", "—", "NaN", "?", "/"],
+    "not_detected": ["ND", "N.D.", "未检出"],
+    "not_measured": ["NM", "N/M", "未测", "未检测", "not measured"],
+    "below_lod_markers": ["<", "≤", "低于检出限", "BDL", "BLD"]
+  },
+  "imputation": {
+    "enabled": false,
+    "rationale": "组织方 workorder 明确要求：不得推断总体统计、不得填补缺失或无效源值。缺失只分级标记，交由下游决定是否排除。"
+  },
+  "duplicates": {
+    "key_source": ["dictionary.is_key", "id_like_headers", "time_columns"],
+    "normalize": ["NFKC", "casefold", "strip_invisible", "collapse_space", "unify_hyphen"],
+    "keep_priority": ["fewest_missing", "highest_significant_digits", "earliest_row"],
+    "conflict_policy": "report_only_no_averaging"
+  },
+  "outlier": {
+    "method": "physical_bounds+robust_mad",
+    "mad_k": 3.5,
+    "min_n": 8,
+    "iqr_k": 3.0,
+    "action": "retained_flagged",
+    "note": "异常值可能是真实高值或加样失误；默认不改写，只标记并给出理由。排除需 workorder 明确授权。"
+  },
+  "units": {
+    "base": "mg/L",
+    "preserve_significant_digits": true,
+    "unresolved_policy": "mark_unit_unresolved_keep_raw"
+  },
+  "dates": {
+    "output": "ISO8601",
+    "timezone": "preserve_original_offset_no_conversion"
+  },
+  "precision": {
+    "decimal": true,
+    "thousands_separator": "strip_and_record",
+    "decimal_comma": "convert_and_record"
+  }
+}

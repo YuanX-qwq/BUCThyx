@@ -1,0 +1,5 @@
+﻿table,input_row,field,raw_value,raw_unit,canonical_value,canonical_unit,factor,reversible,rule
+assay_results.csv,10,Value,35.2,µg/mL,35.2,mg/L,1,True,µg/mL → mg/L（十进制精确换算，原值可逆）
+assay_results.csv,12,Value,(单位填在数值列),µg/mL,,mg/L,1,True,数值列误填单位（列错位）：单位信息已恢复用于该行，数值按缺失保留，不猜测
+assay_results.csv,13,Value,"1,234.5",µg/L,1.2345,mg/L,0.001,True,µg/L → mg/L（十进制精确换算，原值可逆）
+assay_results.csv,14,Value,1.23E+03,μg/L,1.23,mg/L,0.001,True,μg/L → mg/L（十进制精确换算，原值可逆）

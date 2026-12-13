@@ -1,0 +1,3 @@
+﻿table,field,issue,count,detail,action
+assay_results.csv,Value,unit_mixed_no_canonical,12,"同一字段存在多个单位 ['mg/l', 'ug/l', 'ug/ml'] 且无字典换算目标，已跳过跨单位稳健异常判据（不混合量纲）",skipped_outlier_detection_reported
+assay_results.csv,Value,missing_or_invalid,7,"缺失 6（missing_blank=3, missing_sentinel=1, missing_not_detected=1, missing_below_lod=1），无效 1",marked_missing_no_imputation

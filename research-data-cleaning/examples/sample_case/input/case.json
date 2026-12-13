@@ -1,0 +1,26 @@
+{
+  "case_id": "sample-case-001",
+  "title": "示例：某水体硝酸盐时序测定（合成脏数据）",
+  "output_contract": {
+    "cleaned_table": "清洗后的表",
+    "field_issue_list": "字段级问题清单",
+    "duplicate_report": "重复记录与取舍",
+    "unit_conversion_log": "单位/格式转换记录",
+    "quality_report": "数据质量报告与自检",
+    "summary": "总体处理摘要"
+  },
+  "materials": [
+    {
+      "name": "assay_results.csv",
+      "kind": "data"
+    },
+    {
+      "name": "dictionary.json",
+      "kind": "dictionary"
+    },
+    {
+      "name": "workorder.md",
+      "kind": "workorder"
+    }
+  ]
+}

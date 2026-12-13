@@ -1,0 +1,51 @@
+{
+  "dataset": "sample_case (示例，非正式案例)",
+  "fields": [
+    {
+      "name": "Sample ID",
+      "type": "string",
+      "is_key": true,
+      "description": "样品编号"
+    },
+    {
+      "name": "Timepoint",
+      "type": "string",
+      "is_key": true,
+      "description": "取样时间点"
+    },
+    {
+      "name": "Analyte",
+      "type": "string",
+      "description": "分析物"
+    },
+    {
+      "name": "Value",
+      "type": "float",
+      "unit": "mg/L",
+      "min": 0,
+      "max": 500,
+      "lod": 0.05,
+      "missing_codes": [
+        "-999",
+        "ND",
+        "NM"
+      ],
+      "description": "浓度，标准单位 mg/L"
+    },
+    {
+      "name": "Unit",
+      "type": "string",
+      "description": "原始单位"
+    },
+    {
+      "name": "Replicate",
+      "type": "integer",
+      "description": "重复序号"
+    },
+    {
+      "name": "Remark",
+      "type": "string",
+      "description": "备注"
+    }
+  ]
+}

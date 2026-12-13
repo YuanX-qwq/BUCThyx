@@ -2,6 +2,19 @@
 
 本仓库用于存放 AI/科研工具作品。
 
+## research-data-cleaning
+
+科研表格数据清洗与质量报告 Skill：按数据字典与清洗工单处理缺失值（空/NA、NM、ND、`<LOD`、`-999` 哨兵、无效文本，一律不填补）、异常值（物理上下限 + 稳健 MAD，只标记不改写）、重复记录（真实主键 + 大小写/空格/单位写法规范化，同键冲突不平均）、格式与单位（编码嗅探、分隔符、千分位、小数逗号、全角数字、科学计数法、同量纲换算，保留有效位且可逆），并产出与结果表逐项对账的数据质量报告；每个被改动/标记的单元格都留有「原值 → 规范值 → 原因 → 动作」记录。
+
+- 入口：[research-data-cleaning/SKILL.md](research-data-cleaning/SKILL.md)
+- 引擎：[research-data-cleaning/scripts/clean.py](research-data-cleaning/scripts/clean.py)（纯标准库，`--verify` 独立复核）
+- 方法：[research-data-cleaning/docs/method.md](research-data-cleaning/docs/method.md)
+- 最小示例：[research-data-cleaning/examples/sample_case/](research-data-cleaning/examples/sample_case/)（合成脏数据，非正式案例结果）
+- 本地对照：朴素做法 11 处值错误 / 7 处缺失误填 / 3 行重复残留 → 本作品 0 / 0 / 0，8 项一致性自检全 PASS
+- 自测：`python3 research-data-cleaning/scripts/clean.py --input research-data-cleaning/examples/sample_case/input --output /tmp/rdc && python3 research-data-cleaning/scripts/clean.py --verify --output /tmp/rdc`
+
+同步自 Bohrium 挑战「科研数据清洗与处理」（challenge-a0e888fa）的提交包。
+
 ## litkg-builder
 
 证据绑定的文献知识图谱 Skill：从多篇论文材料建图，每个节点/边都带 `source_id` + JATS 段落 ID + 原文短引；跨篇按规则区分"合并 / 不合并"（通用方法可合并，材料样品/数据集/指标/条件不合并），跨篇数值冲突保留不合并不取均值；内置 11 类受控关系、K001–K012 质检、≥3 条可执行查询、JSON/CSV/GraphML/Cypher/HTML 导出，以及 Agent 补关系时的引文定位强校验。
