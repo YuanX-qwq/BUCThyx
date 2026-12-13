@@ -1,0 +1,26 @@
+{
+  "alpha": 0.05,
+  "min_n_per_group": 3,
+  "min_n_for_test": 8,
+  "max_legend": 8,
+  "max_heatmap_vars": 12,
+  "single_column_mm": 85,
+  "double_column_mm": 170,
+  "min_font_pt": 5.5,
+  "min_stroke_pt": 0.25,
+  "dpi": 300,
+  "seed": 20240101,
+  "column_limits": {"single_mm": 85, "one_and_half_mm": 114, "double_mm": 170},
+  "typography": {"axis_title_pt": 7.0, "tick_pt": 6.5, "annotation_pt": 6.0, "smallest_pt": 5.5},
+  "strokes": {"axis_pt": 0.5, "data_pt": 0.6, "grid_pt": 0.25},
+  "palette": {"base": "Okabe-Ito", "min_delta_e": 8.0, "grayscale_min_delta_l": 8.0},
+  "policy": {
+    "bars_start_at_zero": true,
+    "no_dual_axis": true,
+    "no_pie": true,
+    "no_3d": true,
+    "max_legend_colors": 8,
+    "log_axis_when_ratio_over": 100,
+    "error_bar_definition_required": true
+  }
+}

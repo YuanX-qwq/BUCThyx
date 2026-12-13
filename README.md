@@ -2,6 +2,19 @@
 
 本仓库用于存放 AI/科研工具作品。
 
+## publication-figures
+
+可投稿图件生成 Skill：从观测表到出版级图件的一条可复核链条——口径先定（表头单位剥离、哨兵与不可解析记号转缺失并逐格留痕、重复行去重、多表按共享键连接）、按「分析意图 × 数据形状」选图并写明拒绝理由（饼图/雷达/双轴/3D/词云明确拒绝）、编码有约束（位置与长度优先、柱从零起、跨度≥2 个数量级才上对数轴、分类>8 分面、矩阵≤12 变量且不聚类）、图注自生成（画了什么/分面/n/单位/误差线定义/检验与统计量/残余不确定性七槽位）、导出双后端（毫米画布 SVG + 300 dpi PNG，同一场景图渲染，字体名入档，缺字体只出 SVG 并如实告警），最后 12 项检查**从导出文件回读**：`mark_matches_data` 把每个图元的 `data-value` 按记录的坐标变换反投影，偏差必须 < 0.6 mm——裁剪、翻转、错位、柱高与数据不符这类「图还漂亮但已经错了」的问题一次性抓住。
+
+- 入口：[publication-figures/SKILL.md](publication-figures/SKILL.md)
+- 引擎：[publication-figures/scripts/figmake.py](publication-figures/scripts/figmake.py)（纯标准库；`--verify` 从清洗表反算分组均值/中位数、回归 r、相关矩阵复核）
+- 决策表：[docs/chart-selection.md](publication-figures/docs/chart-selection.md)｜编码：[docs/encoding.md](publication-figures/docs/encoding.md)｜标注：[docs/annotation.md](publication-figures/docs/annotation.md)｜导出：[docs/export.md](publication-figures/docs/export.md)｜检查：[docs/checks.md](publication-figures/docs/checks.md)｜边界：[docs/limits.md](publication-figures/docs/limits.md)
+- 最小示例：[publication-figures/examples/sample_case/](publication-figures/examples/sample_case/)（合成脏数据，非正式案例结果）
+- 本地对照：默认绘图栈 tab10 五色在 protanopia 下最小 ΔE 仅 5.8、灰度 1.1（阈值 8），Okabe-Ito 为 26.3 / 3.3–15.1；11 个夹具（iris 脏表、wine SQLite 双表、concrete 1030 行、9 变量矩阵、双站点时间序列、20k 行、纯分类、GB18030 中文、重复行、内联 CSV、单变量分布）全部 12/12 PASS，空目录如实 `status: failed`
+- 自测：`python3 publication-figures/tools/run_all.py`（需本地夹具）或 `python3 publication-figures/scripts/figmake.py --input publication-figures/examples/sample_case --output /tmp/pf && python3 publication-figures/scripts/figmake.py --verify --output /tmp/pf`
+
+同步自 Bohrium 挑战「科研数据可视化」（challenge-9562cc8d）的提交包。
+
 ## statistical-analysis
 
 研究统计分析与结果解读 Skill：从脏表到可复核的统计报告——分词元解析（千分位/小数逗号/单位/`<LOD`/哨兵）、去重与主键冲突登记、逐组正态性（D'Agostino-Pearson）与方差齐性（Brown-Forsythe Levene）、按设计与诊断选检验（Welch/Student/配对 t、Mann-Whitney、Wilcoxon、ANOVA/Welch ANOVA、Kruskal-Wallis、χ²/Yates、Fisher）、效应量（Hedges g、η²/ω²、ε²、rank-biserial、Cramér's V、R²）与 95% 区间、Holm 多重比较、异常值敏感性重跑、SVG 图表与 14 节报告；缺失不填补、异常值只标记、看到 p 值不换检验、未计算的合同字段写 `not_produced`。

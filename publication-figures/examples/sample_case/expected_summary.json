@@ -1,0 +1,30 @@
+{
+  "note": "Synthetic fixture for self-testing only. This is NOT an official case result and must not be read as one. Input: case.json + iris_dirty.csv (150 valid rows plus 3 defect rows).",
+  "command": "python3 scripts/figmake.py --input examples/sample_case --output <dir>",
+  "expected": {
+    "status": "success",
+    "chart": "box_strip",
+    "panel_count": 4,
+    "rows_after_cleaning": 150,
+    "duplicate_rows_removed": 2,
+    "checks_passed": 12,
+    "checks_total": 12,
+    "artifacts": [
+      "result.json",
+      "figures/fig1.svg",
+      "figures/fig1.png",
+      "figure_specs.json",
+      "captions.md",
+      "report.md",
+      "cleaned_<table>.csv"
+    ],
+    "caption_slots": ["what", "panels", "n", "units", "spread", "method", "uncertainty"]
+  },
+  "defects_in_fixture": {
+    "duplicate_rows": 2,
+    "sentinel_minus_999": "one cell, treated as missing",
+    "text_missing": "n.d. in one cell",
+    "decimal_comma": "'5,1' parsed as 5.1 with a change record",
+    "unit_in_cell": "'3.0 cm' parsed as 3.0, unit reconciled with the header"
+  }
+}
