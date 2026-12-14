@@ -251,12 +251,14 @@ def run(args):
         if ext not in (".svg", ".png"):
             continue
         for r in fig_records:
-            if r["id"] != stem:
+            if r["id"] != stem and not stem.startswith(r["id"]):
                 continue
             src = r["output_path"] if ext == ".svg" else r["png_path"]
             if not src or not os.path.isfile(src):
                 continue
             dest = os.path.join(out_dir, expected_path.replace("\\", "/"))
+            if os.path.abspath(dest) == os.path.abspath(src):
+                continue  # already exactly where the contract wants it
             os.makedirs(os.path.dirname(dest) or out_dir, exist_ok=True)
             shutil.copyfile(src, dest)
             placed.append({"contract_path": expected_path, "figure": r["id"],
