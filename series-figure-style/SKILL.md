@@ -45,6 +45,9 @@ turns such a set into one coherent series **without rewriting the science**:
 python3 /skills/weekly-skill/scripts/serieskit.py run \
   --input /input --output /app/output
 
+# same thing without assuming the interpreter name
+bash /skills/weekly-skill/scripts/run.sh run --input /input --output /app/output
+
 # inspect what the runner found before running (cheap, no output written)
 python3 /skills/weekly-skill/scripts/serieskit.py info --input /input
 ```
@@ -260,6 +263,7 @@ generated raster image:
 
 ```
 SKILL.md                  this file
+scripts/run.sh            wrapper that finds python3/python (no path guesses)
 scripts/serieskit.py      CLI: run | plan | apply | verify | extend | info
 scripts/stylelock.py      style measurement, lock building, role resolution
 scripts/restyle.py        per-figure paint/typography/stroke/arrowhead pass
