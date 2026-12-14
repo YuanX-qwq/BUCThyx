@@ -29,7 +29,8 @@ _SERIES_KEYS = ("series_id", "seriesId", "series", "style_id")
 
 def _read_json(path):
     try:
-        with open(path, "r", encoding="utf-8") as f:
+        # utf-8-sig: tolerate a BOM, which editors on some platforms add
+        with open(path, "r", encoding="utf-8-sig") as f:
             return json.load(f)
     except (OSError, ValueError):
         return None
@@ -294,12 +295,32 @@ def contract_expectations(contract):
             if isinstance(p, str):
                 exp[target] = p
 
-    # any other path-looking string is an extra required artefact
-    for k, v in contract.items():
-        if isinstance(v, str) and re.search(r"\.[A-Za-z0-9]{2,5}$", v):
-            if v not in exp.values() and not v.startswith("http"):
-                extra_files.append((k, v))
+    # any other path-looking value is an extra required artefact; walk nested
+    # structures too, because contracts sometimes nest {"outputs": [{"path": ...}]}
+    known = {v for v in exp.values() if isinstance(v, str)}
+    for _key, value in _iter_path_specs(contract):
+        if value not in known and not value.startswith("http"):
+            extra_files.append((_key, value))
     return exp, extra_files
+
+
+def _iter_path_specs(obj, key="output"):
+    """Yield (key, path-like string) pairs found anywhere in the contract."""
+    ext_re = re.compile(r"\.(svg|png|pdf|json|md|csv|txt)$", re.I)
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if isinstance(v, str) and ext_re.search(v) and not v.startswith("http"):
+                yield k, v
+            else:
+                for item in _iter_path_specs(v, k):
+                    yield item
+    elif isinstance(obj, list):
+        for v in obj:
+            if isinstance(v, str) and ext_re.search(v) and not v.startswith("http"):
+                yield key, v
+            else:
+                for item in _iter_path_specs(v, key):
+                    yield item
 
 
 def result_field_values(context):

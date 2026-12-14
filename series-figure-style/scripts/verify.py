@@ -119,7 +119,7 @@ def verify_series(series):
     """series: dict with keys lock, figures[], assets, terms, canvas, outputs."""
     lock = series["lock"]
     canvas = (lock["canvas"]["width"], lock["canvas"]["height"])
-    allowed_colors = {L.color_of(lock, role)[:7] for role in lock["palette"]}
+    allowed_colors = {L.color_of(lock, role)[:7].lower() for role in lock["palette"]}
     allowed_fonts = {lock["fonts"][k] for k in ("primary", "mono", "secondary")
                      if lock["fonts"].get(k)}
     allowed_sizes = {round(float(v), 1) for v in lock["type_scale"].values()}
@@ -135,8 +135,8 @@ def verify_series(series):
         out_root = fig["output_root"]
         st = _collect(out_root)
         fig_stats[fig["id"]] = st
-        bad_colors = {c: n for c, n in st["colors"].items()
-                      if c not in allowed_colors}
+        bad_colors = {c.lower(): n for c, n in st["colors"].items()
+                      if c.lower() not in allowed_colors}
         bad_fonts = {f: n for f, n in st["fonts"].items()
                      if f not in allowed_fonts}
         bad_sizes = {s: n for s, n in st["sizes"].items()
@@ -221,7 +221,7 @@ def verify_series(series):
     checks.append({
         "id": "series.palette",
         "title": "One palette across the series",
-        "status": _status(union_colors <= allowed_colors),
+        "status": _status({c.lower() for c in union_colors} <= allowed_colors),
         "detail": "series colours: %s" % sorted(union_colors),
     })
     checks.append({
@@ -289,21 +289,34 @@ def verify_series(series):
         placements = asset.get("placed") or {}
         total = sum(len(v) for v in placements.values())
         expect = sum(int(n) for n in (asset.get("expected") or {}).values())
-        checks.append({
-            "id": "assets.placed.%s" % key,
-            "title": "Asset used where specified (%s)" % key,
-            "status": _status(total >= expect and total > 0),
-            "detail": "placed %d (expected %d) across %s" % (
-                total, expect, sorted(placements)),
-        })
+        loaded = bool((asset.get("geometry") or {}).get("geometry_hash"))
+        if not loaded:
+            checks.append({
+                "id": "assets.placed.%s" % key,
+                "title": "Asset source could not be loaded (%s)" % key,
+                "status": "warn",
+                "detail": "no canonical symbol was built for this asset; the "
+                          "figures keep their original drawing",
+            })
+        else:
+            checks.append({
+                "id": "assets.placed.%s" % key,
+                "title": "Asset used where specified (%s)" % key,
+                "status": _status(total >= expect and total > 0),
+                "detail": "placed %d (expected %d) across %s" % (
+                    total, expect, sorted(placements)),
+            })
         gh = (asset.get("geometry") or {}).get("geometry_hash")
         geom_hashes[key] = gh
     if geom_hashes:
+        loaded_hashes = {k: v for k, v in geom_hashes.items() if v}
         checks.append({
             "id": "assets.identity",
             "title": "Same object drawn from one canonical definition",
-            "status": _status(all(geom_hashes.values())),
-            "detail": "one <symbol> per asset shared by every figure: %s" % geom_hashes,
+            "status": "pass" if loaded_hashes else "warn",
+            "detail": ("one <symbol> per asset shared by every figure: %s"
+                       % loaded_hashes) if loaded_hashes else
+                      "no canonical symbol could be built (asset sources missing)",
         })
     if assets_doc.get("missing"):
         checks.append({

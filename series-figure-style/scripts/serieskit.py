@@ -242,6 +242,26 @@ def run(args):
     # 4. reusable configuration
     style_path = os.path.join(out_dir, exp["style_config"])
     L.dump(lock, style_path)
+
+    # if the contract names explicit figure paths, also place copies there
+    placed = []
+    for _field, expected_path in extra_files:
+        ext = os.path.splitext(expected_path)[1].lower()
+        stem = os.path.splitext(os.path.basename(expected_path))[0]
+        if ext not in (".svg", ".png"):
+            continue
+        for r in fig_records:
+            if r["id"] != stem:
+                continue
+            src = r["output_path"] if ext == ".svg" else r["png_path"]
+            if not src or not os.path.isfile(src):
+                continue
+            dest = os.path.join(out_dir, expected_path.replace("\\", "/"))
+            os.makedirs(os.path.dirname(dest) or out_dir, exist_ok=True)
+            shutil.copyfile(src, dest)
+            placed.append({"contract_path": expected_path, "figure": r["id"],
+                           "from": rel(src, out_dir)})
+
     assets_doc = A.registry_document(registry, geometry, occurrences, fig_ids,
                                      symbols)
     symbols_path = None
@@ -336,6 +356,8 @@ def run(args):
     result["reports"] = {"plan": "reports/plan.json",
                          "verification": rel(verify_path, out_dir),
                          "manifest": "reports/manifest.json"}
+    if placed:
+        result["contract"]["extra_files_placed"] = placed
     result["runtime"] = {"elapsed_s": round(time.time() - started, 2),
                          "raster_backends": raster.available_backends(),
                          "raster_used": sorted({r["png_info"]["backend"]
