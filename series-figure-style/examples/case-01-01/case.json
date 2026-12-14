@@ -1,0 +1,29 @@
+{
+  "case_id": "01-01",
+  "series_id": "lab-od600-workflow",
+  "inputs": {
+    "series_dir": "inputs/series",
+    "style": "inputs/series/style.json"
+  },
+  "figures": [
+    "series_a",
+    "series_b"
+  ],
+  "output_contract": {
+    "figures_dir": "figures",
+    "figure_formats": [
+      "svg",
+      "png"
+    ],
+    "style_config": "config/style.lock.json",
+    "assets_map": "config/assets_map.json",
+    "required_result_fields": [
+      "case_id",
+      "series_id",
+      "figures",
+      "style_config",
+      "assets_map",
+      "verification"
+    ]
+  }
+}

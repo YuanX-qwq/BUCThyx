@@ -1,0 +1,45 @@
+{
+  "_comment": "Drop-in palettes for series that must match a house style. Copy one into style.json.palette; role names are fixed (ink, ink_muted, surface, panel, rule, accent, accent_soft, signal) and further categories are derived automatically.",
+  "palettes": {
+    "editorial_blue": {
+      "ink": "#12263A",
+      "ink_muted": "#55677A",
+      "surface": "#FFFFFF",
+      "panel": "#F4F7FA",
+      "rule": "#D5DEE6",
+      "accent": "#1F6FB2",
+      "accent_soft": "#DCE8F4",
+      "signal": "#C8553D"
+    },
+    "nature_warm": {
+      "ink": "#1A1A1A",
+      "ink_muted": "#5C5C5C",
+      "surface": "#FFFFFF",
+      "panel": "#F7F4EF",
+      "rule": "#DFD8CE",
+      "accent": "#B5442D",
+      "accent_soft": "#F3DCD3",
+      "signal": "#2D6A8F"
+    },
+    "cell_green": {
+      "ink": "#10231C",
+      "ink_muted": "#4E655C",
+      "surface": "#FFFFFF",
+      "panel": "#F1F7F3",
+      "rule": "#CFE0D5",
+      "accent": "#1F7A5A",
+      "accent_soft": "#D6EDE2",
+      "signal": "#B4632A"
+    },
+    "lab_mono": {
+      "ink": "#111827",
+      "ink_muted": "#6B7280",
+      "surface": "#FFFFFF",
+      "panel": "#F3F4F6",
+      "rule": "#D1D5DB",
+      "accent": "#374151",
+      "accent_soft": "#E5E7EB",
+      "signal": "#B91C1C"
+    }
+  }
+}

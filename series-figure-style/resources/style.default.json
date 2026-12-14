@@ -1,0 +1,28 @@
+{
+  "_comment": "Reference copy of the fallback style sheet used when a case ships no style.json. scripts/stylelock.py DEFAULT_SPEC is authoritative; scripts/selftest.py asserts the two stay identical.",
+  "series_id": "series",
+  "canvas": {"width": 1200, "height": 700},
+  "palette": {
+    "ink": "#12263A",
+    "ink_muted": "#55677A",
+    "surface": "#FFFFFF",
+    "panel": "#F4F7FA",
+    "rule": "#D5DEE6",
+    "accent": "#1F6FB2",
+    "accent_soft": "#DCE8F4",
+    "signal": "#C8553D",
+    "neutral": "#8C9AA6"
+  },
+  "fonts": {
+    "family": "Inter",
+    "stack": "Inter, \"DejaVu Sans\", Arial, Helvetica, sans-serif",
+    "fallback": "DejaVu Sans",
+    "mono": "DejaVu Sans Mono",
+    "weights": {"regular": 400, "medium": 500, "bold": 600}
+  },
+  "type_scale": {"title": 26, "subtitle": 18, "label": 15, "caption": 12, "micro": 10},
+  "stroke_width": 1.5,
+  "radius": 10,
+  "arrowhead": "solid",
+  "icon": {"fill": "accent_soft", "stroke": "ink"}
+}

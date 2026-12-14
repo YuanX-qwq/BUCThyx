@@ -141,3 +141,16 @@
 - 自测：`python3 bohrium/product-arena-08-pdf-structure/tools/batch_check.py out.csv a.pdf b.pdf`
 
 同步自 Bohrium 挑战「阅读01｜文献文档解析」（product-arena-08-3027d350）的提交包；与上方 `pdf-literature-parser` 同题、不同实现。
+
+## series-figure-style
+
+系列图素材与风格统一 Skill：一套流程把多张相关科研示意图统一成同一个系列——**同一对象只保留一份规范画法**（共享 `<symbol>`），统一配色角色、字号阶梯、线宽、圆角、箭头与画布，同时**位置、节点数、阅读顺序、标签数值一律不动**；并把这套规则固化成 `style.lock.json` + `assets_map.json`（素材表内嵌规范化符号），新增或替换一张图时用 `extend` 直接沿用，无需重新决策。产出可编辑 SVG（按案例要求附 PNG 预览）、可复用配置与满足 `output_contract` 的 `result.json`，另附机械校验报告（调色板/字体/字号/线宽/箭头合规、跨图一致、标签多重集、对象数与内容盒、素材落位与几何哈希、术语），失败会写进 `notes` 而不是伪造通过。
+
+- 入口：[series-figure-style/SKILL.md](series-figure-style/SKILL.md)
+- 引擎：[series-figure-style/scripts/serieskit.py](series-figure-style/scripts/serieskit.py)（纯标准库；`run` / `plan` / `apply` / `verify` / `extend` / `info`）
+- 规则：[docs/rules.md](series-figure-style/docs/rules.md)｜契约：[docs/contract.md](series-figure-style/docs/contract.md)｜校验：[docs/checks.md](series-figure-style/docs/checks.md)｜边界：[docs/limits.md](series-figure-style/docs/limits.md)｜复用：[docs/reuse.md](series-figure-style/docs/reuse.md)
+- 最小示例：[series-figure-style/examples/case-01-01/](series-figure-style/examples/case-01-01/)（两张冲突风格图稿 + 期望结果说明）
+- 自测：`python3 series-figure-style/scripts/selftest.py`（36 项断言：默认样式一致性、解析器、端到端、字节级可重复、素材与术语、`extend`）
+- 本地对照：四个按公开素材清单复刻的案例（2 图 / 3 图 / 2 图+素材表 / 2 图+术语表）全部 `fail: 0`；同一输入两次运行的 SVG 字节一致；术语 `OD 600`/`OD-600`/`optical density at 600 nm` 归一为 `OD600`
+
+同步自 Bohrium 挑战「科研绘图·系列图的素材与风格统一」（challenge-c6011c12）的提交包。

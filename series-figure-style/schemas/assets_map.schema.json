@@ -1,0 +1,83 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/paper2arm/series-figure-style/schemas/assets_map.schema.json",
+  "title": "series-figure-style reusable asset map",
+  "type": "object",
+  "required": ["schema_version", "skill", "assets"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "skill": {"type": "string", "const": "series-figure-style"},
+    "kind": {"type": "string", "const": "asset-map"},
+    "series_id": {"type": ["string", "null"]},
+    "figures": {"type": "array", "items": {"type": "string"}},
+    "assets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["id", "canonical_symbol"],
+        "properties": {
+          "id": {"type": "string"},
+          "label": {"type": "string"},
+          "aliases": {"type": "array", "items": {"type": "string"}},
+          "file": {"type": "string"},
+          "source": {
+            "type": "object",
+            "properties": {
+              "file": {"type": "string"},
+              "sha256": {"type": ["string", "null"]}
+            }
+          },
+          "canonical_symbol": {"type": "string"},
+          "symbol_viewbox": {"type": ["string", "null"]},
+          "symbol_use": {"type": "string"},
+          "symbol_svg": {
+            "type": ["string", "null"],
+            "description": "the styled <symbol> markup, so the map is reusable without the original asset files"
+          },
+          "geometry": {
+            "type": "object",
+            "properties": {
+              "symbol_id": {"type": "string"},
+              "content_box": {"type": "array", "items": {"type": "number"}},
+              "aspect": {"type": "number"},
+              "geometry_hash": {"type": "string"}
+            }
+          },
+          "expected": {
+            "type": "object",
+            "description": "figure id -> required count",
+            "additionalProperties": {"type": "integer", "minimum": 0}
+          },
+          "placed": {
+            "type": "object",
+            "description": "figure id -> placements",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "x": {"type": "number"},
+                  "y": {"type": "number"},
+                  "w": {"type": "number"},
+                  "h": {"type": "number"},
+                  "scale": {"type": "number"},
+                  "how": {"type": "string"}
+                }
+              }
+            }
+          },
+          "count": {"type": "integer", "minimum": 0}
+        },
+        "additionalProperties": true
+      }
+    },
+    "missing": {
+      "type": "array",
+      "description": "assets the map expects but a figure did not contain",
+      "items": {"type": "object"}
+    },
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "reuse": {"type": "object"}
+  },
+  "additionalProperties": true
+}

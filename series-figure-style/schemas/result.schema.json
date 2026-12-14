@@ -1,0 +1,103 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/paper2arm/series-figure-style/schemas/result.schema.json",
+  "title": "series-figure-style result.json",
+  "type": "object",
+  "required": ["schema_version", "skill", "case_id", "status", "figures",
+               "style_config", "assets_map", "verification"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "skill": {"type": "string", "const": "series-figure-style"},
+    "case_id": {"type": "string"},
+    "series_id": {"type": ["string", "null"]},
+    "status": {"enum": ["ok", "partial", "failed"]},
+    "generated_by": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string"},
+        "entry": {"type": "string"},
+        "version": {"type": "string"}
+      }
+    },
+    "figures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["figure_id", "svg"],
+        "properties": {
+          "figure_id": {"type": "string"},
+          "svg": {"type": "string"},
+          "png": {"type": ["string", "null"]},
+          "source": {"type": ["string", "null"]},
+          "width": {"type": "number"},
+          "height": {"type": "number"},
+          "sha256": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path"],
+        "properties": {
+          "path": {"type": "string"},
+          "bytes": {"type": "integer"},
+          "sha256": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "style_config": {"type": "string"},
+    "assets_map": {"type": "string"},
+    "terms_map": {"type": ["string", "null"]},
+    "verification": {
+      "type": "object",
+      "required": ["summary", "checks"],
+      "properties": {
+        "summary": {
+          "type": "object",
+          "properties": {
+            "pass": {"type": "integer"},
+            "warn": {"type": "integer"},
+            "fail": {"type": "integer"},
+            "total": {"type": "integer"}
+          }
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "status"],
+            "properties": {
+              "id": {"type": "string"},
+              "title": {"type": "string"},
+              "status": {"enum": ["pass", "warn", "fail"]},
+              "detail": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "contract": {
+      "type": "object",
+      "properties": {
+        "source": {"type": "string"},
+        "fields": {"type": "array", "items": {"type": "string"}},
+        "missing_fields": {"type": "array", "items": {"type": "string"}},
+        "figure_formats": {"type": "array", "items": {"type": "string"}},
+        "figures_dir": {"type": "string"}
+      }
+    },
+    "notes": {"type": "array", "items": {"type": "string"}},
+    "runtime": {
+      "type": "object",
+      "properties": {
+        "elapsed_s": {"type": "number"},
+        "raster_backends": {"type": "array", "items": {"type": "string"}},
+        "raster_used": {"type": "array", "items": {"type": ["string", "null"]}},
+        "skill_version": {"type": "string"}
+      }
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,39 @@
+{
+  "series_id": "lab-od600-workflow",
+  "canvas": {
+    "width": 1200,
+    "height": 700
+  },
+  "palette": {
+    "ink": "#12263A",
+    "ink_muted": "#5A6B7B",
+    "surface": "#FFFFFF",
+    "panel": "#F4F7FA",
+    "accent": "#1F6FB2",
+    "accent_soft": "#D6E6F4",
+    "signal": "#C8553D",
+    "neutral": "#8C9AA6"
+  },
+  "fonts": {
+    "family": "Inter",
+    "fallback": "DejaVu Sans",
+    "weights": [
+      400,
+      600
+    ]
+  },
+  "type_scale": {
+    "title": 26,
+    "subtitle": 18,
+    "label": 15,
+    "caption": 12,
+    "micro": 10
+  },
+  "stroke": {
+    "width": 1.5,
+    "emphasis": 2.2,
+    "hairline": 1.0
+  },
+  "radius": 10,
+  "arrowhead": "solid"
+}

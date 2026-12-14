@@ -1,0 +1,129 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/paper2arm/series-figure-style/schemas/style.lock.schema.json",
+  "title": "series-figure-style style lock",
+  "type": "object",
+  "required": ["schema_version", "series_id", "canvas", "palette", "fonts",
+               "type_scale", "stroke", "radius", "arrowhead", "maps"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "skill": {
+      "type": "object",
+      "properties": {"name": {"type": "string"}, "role": {"type": "string"}}
+    },
+    "series_id": {"type": "string"},
+    "canvas": {
+      "type": "object",
+      "required": ["width", "height"],
+      "properties": {
+        "width": {"type": "number", "exclusiveMinimum": 0},
+        "height": {"type": "number", "exclusiveMinimum": 0},
+        "unit": {"type": "string"}
+      }
+    },
+    "palette": {
+      "type": "object",
+      "required": ["ink", "accent", "surface"],
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+      }
+    },
+    "roles": {
+      "type": "object",
+      "properties": {
+        "chroma": {"type": "array", "items": {"type": "string"}},
+        "neutral": {"type": "array", "items": {"type": "string"}},
+        "text": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "fonts": {
+      "type": "object",
+      "required": ["primary", "stack"],
+      "properties": {
+        "primary": {"type": "string"},
+        "stack": {"type": "string"},
+        "fallback": {"type": "string"},
+        "mono": {"type": "string"},
+        "weights": {
+          "type": "object",
+          "additionalProperties": {"type": "integer"}
+        }
+      }
+    },
+    "type_scale": {
+      "type": "object",
+      "required": ["title", "subtitle", "label", "caption", "micro"],
+      "additionalProperties": {"type": "number", "exclusiveMinimum": 0}
+    },
+    "stroke": {
+      "type": "object",
+      "required": ["hairline", "base"],
+      "additionalProperties": {"type": "number", "exclusiveMinimum": 0}
+    },
+    "radius": {
+      "type": "object",
+      "required": ["node"],
+      "additionalProperties": {"type": "number", "minimum": 0}
+    },
+    "arrowhead": {
+      "type": "object",
+      "required": ["style"],
+      "properties": {
+        "style": {"enum": ["solid", "open", "chevron", "bar"]},
+        "marker_width": {"type": "number"},
+        "marker_height": {"type": "number"},
+        "ref_x": {"type": "number"},
+        "ref_y": {"type": "number"},
+        "units": {"type": "string"}
+      }
+    },
+    "icon": {
+      "type": "object",
+      "properties": {"fill": {"type": "string"}, "stroke": {"type": "string"}}
+    },
+    "maps": {
+      "type": "object",
+      "required": ["colors"],
+      "properties": {
+        "colors": {
+          "type": "object",
+          "description": "source colour -> palette role",
+          "additionalProperties": {"type": "string"}
+        },
+        "sizes": {
+          "type": "object",
+          "description": "absolute px -> type role (fallback)",
+          "additionalProperties": {"type": "string"}
+        },
+        "sizes_by_figure": {
+          "type": "object",
+          "description": "figure id -> {source px -> type role}",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {"type": "string"}
+          }
+        },
+        "strokes": {
+          "type": "object",
+          "additionalProperties": {"type": "string"}
+        },
+        "radii": {
+          "type": "object",
+          "additionalProperties": {"type": "string"}
+        },
+        "families": {
+          "type": "object",
+          "additionalProperties": {"type": "string"}
+        }
+      }
+    },
+    "observed": {"type": "object"},
+    "extensions": {"type": "object"},
+    "rules": {
+      "type": "object",
+      "additionalProperties": {"type": "string"}
+    }
+  },
+  "additionalProperties": true
+}
