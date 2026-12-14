@@ -356,6 +356,20 @@ def _is_neutral(rgb):
     return chroma < 16.0 or L < 22.0 or L > 92.0
 
 
+def _light_role(rgb, area, canvas_area):
+    """A pale colour: background paper, panel, or a tinted node fill?"""
+    L = S.rgb_to_lab(rgb)[0]
+    chroma = math.hypot(*S.rgb_to_lab(rgb)[1:])
+    if L >= 96:
+        return "surface"
+    if canvas_area:
+        if chroma >= 6 and area < 0.25 * canvas_area:
+            return "accent_soft"
+        if L >= 92:
+            return "surface"
+    return "panel"
+
+
 def _neutral_role(rgb):
     L = S.rgb_to_lab(rgb)[0]
     if L >= 92:
@@ -465,13 +479,24 @@ def build_palette(spec, stats_list, fig_ids):
     chroma_roles = [r for r in CHROMA_ROLES
                     if r in palette and r != "signal"]
 
+    canvas = spec.get("canvas") or (DEFAULT_SPEC["canvas"]["width"],
+                                    DEFAULT_SPEC["canvas"]["height"])
+    if isinstance(canvas, dict):
+        canvas = (canvas.get("width", 1200), canvas.get("height", 700))
+    canvas_area = float(canvas[0]) * float(canvas[1])
+    areas = merged.get("fill_areas") or {}
+
     # ---- 1. neutrals ----------------------------------------------------
     for hx in merged["colors"]:
         rgb = S.parse_color(hx)
         if rgb is None:
             continue
         if _is_neutral(rgb):
-            mapping[hx] = _neutral_role(rgb)
+            L = S.rgb_to_lab(rgb)[0]
+            if L >= 76:
+                mapping[hx] = _light_role(rgb, areas.get(hx, 0.0), canvas_area)
+            else:
+                mapping[hx] = _neutral_role(rgb)
 
     # ---- 2. dominant fill colour of each figure -> accent ----------------
     for st in stats_list:
@@ -482,7 +507,22 @@ def build_palette(spec, stats_list, fig_ids):
     # ---- 3. other chromatic fills: one distinct role per figure ---------
     for st in stats_list:
         used = {mapping[hx] for hx in st["colors"] if hx in mapping}
-        for hx in _fill_chroma(st):
+        fill_areas = st.get("fill_areas") or {}
+        fills = _fill_chroma(st)
+        total_area = sum(fill_areas.get(hx, 0.0) or st["colors"].get(hx, 1)
+                         for hx in fills) or 1.0
+        dominant = _dominant_chroma(st)
+        for hx in sorted(fills, key=lambda h: -(fill_areas.get(h, 0.0)
+                                                or st["colors"].get(h, 1))):
+            if hx == dominant or mapping.get(hx) == "accent":
+                continue
+            share = (fill_areas.get(hx, 0.0)
+                     or st["colors"].get(hx, 0)) / total_area
+            if share < 0.35:
+                # a minority variation of the main colour, not a category of
+                # its own: unify it with the accent so sibling figures match
+                mapping[hx] = "accent"
+                continue
             if hx in mapping and mapping[hx] not in used:
                 used.add(mapping[hx])
                 continue

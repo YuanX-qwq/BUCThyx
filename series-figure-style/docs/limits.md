@@ -17,7 +17,7 @@
 | Dense journal multipanel figures | hundreds of tick labels; rank mapping may flatten a level | acceptable for consistency, but review the type ladder in `reports/plan.json` |
 | Objects without any id, class or caption | no signal to bind the asset to | add `id`/`data-asset` to the group (see `docs/checks.md`) |
 | Hand-coloured semantic text | colour is reduced to roles | flag the node with `class="warning"` (or `error`/`alert`) to keep `signal`, or accept the role colour |
-| Two figures that legitimately encode *different* categories with their dominant colour | the dominant colour is unified to `accent` | put the semantic colour in the style sheet as `signal`/`accent_2`, or accept the unified accent |
+| A colour that encodes a *category* but covers <35% of the figure's chromatic area | it is treated as drift and unified with `accent` | give it more objects, or put the intended colour into the style sheet as `signal`/`accent_2` |
 
 ## Failure modes seen in practice
 

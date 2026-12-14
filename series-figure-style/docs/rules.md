@@ -20,9 +20,13 @@ Categorical assignment, in order:
    makes the main objects of all figures share one colour even when the sources
    disagreed.
 2. Other **categorical fills** claim a distinct role inside their own figure,
-   nearest hue first. If the sheet has no free role left, a new `accent_n` is
-   created with the source hue but the accent's lightness and chroma
-   (`_harmonise`), so the extension still looks like the same design system.
+   nearest hue first — but only when they cover at least **35%** of that
+   figure's chromatic fill area. A smaller patch of off-palette colour is
+   treated as drift and unified with `accent`, so sibling figures that differ
+   only by one stray colour end up identical. If the sheet has no free role
+   left, a new `accent_n` is created with the source hue but the accent's
+   lightness and chroma (`_harmonise`), so the extension still looks like the
+   same design system.
 3. Chromatic **strokes and text** take the nearest existing role; they never
    create a role (a dark navy outline is `ink`, not a new category).
 4. `signal` is reserved for explicitly flagged warnings

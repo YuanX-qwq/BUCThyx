@@ -222,8 +222,9 @@ def test_resolvers():
     check("dark navy is ink-like",
           L.resolve_color(lock, "#12263A")[0] == "ink")
     check("white is surface", L.resolve_color(lock, "#FFFFFF")[0] == "surface")
-    check("pale tint is panel-ish",
-          L.resolve_color(lock, "#DBE9F7")[0] in ("panel", "surface", "rule"))
+    check("pale tint is a light role",
+          L.resolve_color(lock, "#DBE9F7")[0] in ("accent_soft", "panel",
+                                                 "surface", "rule"))
     size_role, px = L.resolve_size(lock, "22", "a")
     check("22px is the title", size_role == "title", "%s/%s" % (size_role, px))
     stroke_role, w = L.resolve_stroke(lock, "2.4")
