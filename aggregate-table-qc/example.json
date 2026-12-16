@@ -1,0 +1,48 @@
+{
+  "basis": "Synthetic dictionary §1: sample+metric identifies a result. Keep first equivalent valid row, isolate disagreements.",
+  "key": [
+    "sample",
+    "metric"
+  ],
+  "metric": "metric",
+  "unit": "unit",
+  "value": "value",
+  "normalize": {
+    "sample": {
+      "strip": true,
+      "casefold": true,
+      "basis": "§1 case-insensitive ID"
+    },
+    "value": {
+      "strip": true,
+      "basis": "§2 trim"
+    },
+    "unit": {
+      "aliases": {
+        "μg/L": "ug/L",
+        "µg/L": "ug/L"
+      },
+      "basis": "§2 micro aliases"
+    }
+  },
+  "metrics": {
+    "C": {
+      "basis": "Synthetic dictionary §2: inclusive [0,20] mg/L",
+      "target": "mg/L",
+      "units": {
+        "mg/L": {
+          "scale": "1"
+        },
+        "ug/L": {
+          "scale": "0.001"
+        }
+      },
+      "missing": {
+        "-999": "missing",
+        "ND": "not_detected"
+      },
+      "min": "0",
+      "max": "20"
+    }
+  }
+}
