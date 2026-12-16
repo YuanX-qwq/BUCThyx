@@ -78,7 +78,7 @@ def inspect(path, fmt):
             info=tool("pdfinfo")
             dims=re.search(r"Page size:\s+([.0-9]+) x ([.0-9]+) pts",info)
             fonts=tool("pdffonts").splitlines()[2:]
-            m.update(format="PDF" if path.read_bytes().startswith(b"%PDF-") else None,
+            m.update(pages=int(re.search(r"Pages:\s+(\d+)",info)[1]),format="PDF" if path.read_bytes().startswith(b"%PDF-") else None,
                      width_mm=float(dims[1])*25.4/72,height_mm=float(dims[2])*25.4/72,
                      fonts=fonts,fonts_embedded=bool(fonts) and all(f.split()[-5]=="yes" for f in fonts),
                      type3=any("Type 3" in f for f in fonts))
@@ -134,8 +134,97 @@ def inspect(path, fmt):
                 with Image.open(png) as im: m.update(preview(im))
     return m
 
+import hashlib, os
+
+def config(raw):
+    aliases={"filename":"file_name","file_format":"format","resolution":"dpi","resolution_dpi":"dpi",
+        "physical_width_mm":"width_mm","physical_height_mm":"height_mm","color_space":"color_mode",
+        "colour_mode":"color_mode","tiff_compression":"compression","min_line_width_pt":"min_linewidth_pt",
+        "minimum_linewidth_pt":"min_linewidth_pt","min_stroke_pt":"min_linewidth_pt",
+        "embed_fonts":"fonts_embedded","font_embedding":"fonts_embedded","require_embedded_fonts":"fonts_embedded",
+        "preserve_vector":"vector","require_vector":"vector","vector_required":"vector",
+        "max_size_mb":"max_file_size_mb","max_bytes":"max_file_size_bytes","max_file_bytes":"max_file_size_bytes",
+        "max_size_bytes":"max_file_size_bytes","allow_transparency":"allow_transparency",
+        "min_font_pt":"min_font_size_pt","font_name":"font_family","bit_depth":"bits_per_sample"}
+    c={}; fields=[]
+    def walk(obj,trail=()):
+        for k,v in obj.items():
+            h=str(k).strip().lower().replace("-","_")
+            path=trail+(h,)
+            if isinstance(v,dict):
+                if "required" in v and not isinstance(v["required"],dict): v=v["required"]
+                else:
+                    walk(v,path)
+                    continue
+            if h in ("width","height") and trail and trail[-1].endswith(("_mm","_cm","_in")):
+                h+="_"+trail[-1].split("_")[-1]
+            if h in ("family","embedded","embed") and trail and trail[-1] in ("fonts","font"):
+                h="font_family" if h=="family" else "fonts_embedded"
+            key=aliases.get(h,h)
+            factor=1
+            if key in ("width_cm","height_cm","width_in","height_in","width_inches","height_inches"):
+                factor=10 if key.endswith("_cm") else 25.4
+                key=key.split("_")[0]+"_mm"
+            val=v
+            if isinstance(v,str) and re.fullmatch(r"\d+(?:\.\d+)?",v): val=float(v)
+            if key in ("fonts_embedded","vector") and str(v).lower() in ("required","yes","embed","true"): val=True
+            if key in c and c[key]!=val: raise ValueError("Conflicting fields: "+key)
+            c[key]=val*factor if factor!=1 else val
+            fields.append((".".join(path),key,v,factor))
+    walk(raw)
+    return c,fields
+
+def metadata(out,req,report):
+    paths=[Path(req).resolve().parent/"case.json",Path("/input/case.json")]
+    case=next((json.loads(p.read_text(encoding="utf-8-sig")) for p in paths if p.is_file()),{})
+    contract=case.get("output_contract",{})
+    if isinstance(contract,list): contract={k:{} for k in contract}
+    result={"case_id":case.get("case_id")}
+    for key,spec in contract.items():
+        if key=="case_id": continue
+        spec=spec if isinstance(spec,dict) else {}
+        name=spec.get("value")
+        if key=="all_pass": result[key]=report["all_pass"]
+        elif key=="status": result[key]="success" if report["all_pass"] else "partial"
+        elif name in (report["file_name"],"preflight.json"): result[key]=name
+        elif "preflight" in key or "report" in key: result[key]="preflight.json"
+        elif re.search(r"artwork|figure|export|image|output_file|graphic",key): result[key]=report["file_name"]
+        else: result[key]=None
+    if not contract: result.update(artwork=report["file_name"],preflight="preflight.json")
+    if result["case_id"] is not None:
+        (out/"result.json").write_text(json.dumps(result,indent=2,ensure_ascii=False),encoding="utf-8")
+        if None in result.values(): print("Review unresolved result fields",result)
+
+def extra(path,fmt,m):
+    if fmt=="eps":
+        raw=path.read_bytes()
+        m["fonts_embedded"]=bool(m["font_types"]) and m["font_programs"]>=len(m["font_types"])
+        m["transparency"]=False  # EPS Level 3 has no live alpha
+        m["image_operators"]=len(re.findall(rb"(?m)^\s*.*\b(?:colorimage|image)\s*$",raw.split(b"%%EndProlog")[-1]))
+    if fmt=="pdf":
+        raw=path.read_bytes()
+        m["alpha_values"]=[float(s) for s in re.findall(rb"/(?:ca|CA)\s+([0-9.]+)",raw)]
+        m["soft_masks"]=len(re.findall(rb"/SMask\s+\d+\s+0\s+R",raw))
+        m["transparency"]=bool(m["soft_masks"] or any(0<a<1 for a in m["alpha_values"]))
+        if shutil.which("pdftotext"):
+            data=subprocess.run(["pdftotext",str(path),"-"],capture_output=True,timeout=45)
+            if data.returncode==0: m["text_chars"]=len(data.stdout.decode(errors="replace").strip())
+        if shutil.which("pdfimages"):
+            r=subprocess.run(["pdfimages","-list",str(path)],capture_output=True,timeout=45)
+            if r.returncode==0:
+                rows=[s.split() for s in r.stdout.decode(errors="replace").splitlines()[2:]]
+                ppis=[min(float(z[12]),float(z[13])) for z in rows if len(z)>13 and z[2]=="image" and z[12].isdigit() and z[13].isdigit()]
+                m["placed_image_ppi"]=ppis
+                if ppis: m["min_image_dpi"]=min(ppis)
+    m["sha256"]=hashlib.sha256(path.read_bytes()).hexdigest()
+    m["readable"]=m.get("rendered")
+    if "type3" in m: m["no_type3"]=not m["type3"]
+    if "text_chars" in m: m["searchable_text"]=m["text_chars"]>0
+    if "transparency" in m: m["no_transparency"]=not m["transparency"]
+
+
 def main(req, source, out):
-    c=json.loads(Path(req).read_text(encoding="utf-8-sig"))
+    c,fields=config(json.loads(Path(req).read_text(encoding="utf-8-sig")))
     out=Path(out); out.mkdir(exist_ok=True,parents=True)
     name=c["file_name"]
     if Path(name).name!=name: raise ValueError("file_name must be a basename")
@@ -144,7 +233,13 @@ def main(req, source, out):
     if fmt not in ("tiff","pdf","eps"): raise ValueError(fmt)
     dpi=float(c.get("dpi",c.get("resolution_dpi",300)))
     sys.path.insert(0,str(Path(source).resolve().parent))
-    fig=runpy.run_path(source)["make_figure"]()
+    source=Path(source).resolve()
+    cwd=Path.cwd()
+    try:
+        os.chdir(source.parent)
+        fig=runpy.run_path(str(source))["make_figure"]()
+    finally:
+        os.chdir(cwd)
     w,h=fig.get_size_inches()
     W=c.get("width_mm"); H=c.get("height_mm")
     w,h=(W/25.4 if W else w*(H/25.4/h if H else 1)),(H/25.4 if H else h*(W/25.4/w if W else 1))
@@ -152,6 +247,8 @@ def main(req, source, out):
     fig.set_size_inches(w,h,forward=True)
     mpl.rcParams.update({"pdf.fonttype":42,"ps.fonttype":42,"savefig.bbox":None,
                          "pdf.use14corefonts":False,"ps.useafm":False,"savefig.transparent":False})
+    if fmt!="tiff":
+        mpl.rcParams["pdf.compression"]=9
     floor=c.get("min_linewidth_pt",c.get("min_line_width_pt",0))
     for a in fig.findobj():
         if isinstance(a,Text) and a.get_text():
@@ -187,6 +284,48 @@ def main(req, source, out):
         fig.tight_layout(pad=1.1); fig.canvas.draw()
     clipped=overflow()
     opts=dict(dpi=dpi,bbox_inches=None)
+    flattened=[]
+    if fmt=="eps":
+        import logging
+        from matplotlib.patches import Rectangle
+        from matplotlib.collections import Collection
+        from matplotlib.patches import Patch
+        def translucent(a):
+            if not a.get_visible(): return False
+            alpha=a.get_alpha()
+            if alpha is not None and getattr(alpha,"ndim",0)==0 and 0<float(alpha)<1:
+                return True
+            if isinstance(a,(Collection,Patch)):
+                for colors in (a.get_facecolor(),a.get_edgecolor()):
+                    if isinstance(colors,tuple): colors=[colors]
+                    if any(0<color[3]<1 for color in colors): return True
+            return False
+        if c.get("flatten_data_layer") is True:
+            for index,ax in enumerate(fig.axes):
+                data=list(ax.lines)+list(ax.collections)+list(ax.patches)+list(ax.images)
+                partial=[a for a in data if translucent(a)]
+                if not partial: continue
+                top=max(a.get_zorder() for a in partial)
+                group=[a for a in data if a.get_zorder()<=top and a.get_visible()]
+                if (ax.name!="rectilinear" or ax.get_facecolor()[3]!=1 or
+                    any(not a.get_clip_on() for a in group) or
+                    any(z.get_visible() for z in ax.get_xgridlines()+ax.get_ygridlines()) or
+                    any(t.get_visible() and t.get_zorder()<=top for t in ax.texts)):
+                    warnings.warn("Complex transparency requires manual layer review")
+                    continue
+                matte=Rectangle((0,0),1,1,transform=ax.transAxes,facecolor=ax.get_facecolor(),
+                                edgecolor="none",zorder=min(a.get_zorder() for a in group)-.01)
+                ax.add_artist(matte)
+                for a in group+[matte]: a.set_rasterized(True)
+                flattened.append(index)
+        class RecordPS(logging.Handler):
+            def emit(self,record):
+                if "transparen" in record.getMessage().lower(): warnings.warn(record.getMessage())
+        listener=RecordPS()
+        logging.getLogger("matplotlib.backends.backend_ps").addHandler(listener)
+        for a in fig.findobj():
+            if translucent(a) and not a.get_rasterized():
+                warnings.warn("Partial transparency in EPS source: "+type(a).__name__)
     if fmt=="tiff":
         buf=io.BytesIO()
         mode=norm(c.get("color_mode",c.get("color_space","RGB"))).upper()
@@ -200,12 +339,18 @@ def main(req, source, out):
             im.convert(mode).save(dst,format="TIFF",compression=norm(c.get("compression","lzw")),dpi=(dpi,dpi))
     else:
         fig.savefig(dst,format=fmt,**opts)
+    if fmt=="eps":
+        logging.getLogger("matplotlib.backends.backend_ps").removeHandler(listener)
     m=inspect(dst,fmt)
+    if fmt=="eps": m["flattened_axes"]=flattened
+    extra(dst,fmt,m)
+    m["source_image_shapes"]=[list(im.get_array().shape) for ax in fig.axes for im in ax.images]
     checks={}
     def record(key,required,value,passed):
         checks[key]={"required":required,"measured":value,"pass":bool(passed)}
     record("format",fmt,m["format"],norm(m["format"])==fmt)
-    for k,v in c.items():
+    for field,k,original,factor in fields:
+        v=c[k]
         key={"resolution_dpi":"dpi","color_space":"color_mode","min_line_width_pt":"min_linewidth_pt",
              "embed_fonts":"fonts_embedded","preserve_vector":"vector","max_file_size_bytes":"file_size_bytes",
              "max_file_size_mb":"file_size_bytes","max_file_size_kb":"file_size_bytes"}.get(k,k)
@@ -219,7 +364,27 @@ def main(req, source, out):
                 x=x/{"max_file_size_mb":1e6,"max_file_size_kb":1e3}.get(k,1)
                 ok=x<=v
             elif key=="min_linewidth_pt": ok=x>=v-1e-6
-        if k!="tolerance_mm": record(k,v,x,ok)
+        if k=="bits_per_sample" and x and isinstance(v,(int,float)):
+            ok=all(b==v for b in x)
+            if len(set(x))==1: x=x[0]
+        if k in ("allow_transparency","allow_type3"):
+            x=m.get(k[6:])
+            ok=x is not None and (v is True or x is False)
+        if k=="transparency" and isinstance(v,str):
+            if v.lower() in ("flatten","flattened","opaque","forbidden","none"): ok=x is False
+            if v.lower()=="allowed": ok=x is not None
+        if k in ("min_image_dpi","min_dpi"):
+            x=m.get("dpi") if fmt=="tiff" else m.get("min_image_dpi")
+            ok=x is not None and x>=v
+        if k=="font_family" and m.get("fonts"):
+            x=m["fonts"]
+            clean=lambda t: re.sub("[^a-z0-9]","",t.lower())
+            ok=all(clean(v) in clean(f.split()[0]) for f in x)
+        if k=="flatten_data_layer":
+            x=m.get("flattened_axes")
+            ok=bool(x) if v else not x
+        if k=="tolerance_mm": continue
+        record(field,original,x/factor if factor!=1 and x is not None else x,ok)
     for k in ("rendered","nonblank","edge_clear"):
         if k not in checks: record(k,True,m.get(k),m.get(k) is True)
     record("source_text_overflow",[],clipped,not clipped)
@@ -236,4 +401,5 @@ if __name__=="__main__":
                 warnings=notes,all_pass=all(t["pass"] for t in checks.values()))
     (Path(sys.argv[3])/"preflight.json").write_text(json.dumps(report,ensure_ascii=False,
         allow_nan=False,indent=2),encoding="utf-8")
+    metadata(Path(sys.argv[3]),sys.argv[1],report)
     print([k for k,t in checks.items() if not t["pass"]])
