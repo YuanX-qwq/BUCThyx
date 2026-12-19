@@ -57,3 +57,45 @@ if __name__=="__main__":
         print(data["issues"])
     Path(sys.argv[2]).write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf-8")
 
+def verify_template(template,output):
+    import hashlib
+    from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+    def sig(layout):
+        master=layout.slide_master
+        theme=master.part.part_related_by(RT.THEME)
+        return tuple(hashlib.sha256(part.blob).hexdigest()
+                     for part in (layout.part,master.part,theme))
+    t=Presentation(template)
+    p=Presentation(output)
+    errors=[]
+    allowed={sig(l) for m in t.slide_masters for l in m.slide_layouts}
+    w,h=p.slide_width,p.slide_height
+    if (w,h)!=(t.slide_width,t.slide_height): errors.append("canvas")
+    for i,s in enumerate(p.slides,1):
+        if sig(s.slide_layout) not in allowed: errors.append([i,"layout/master/theme"])
+        for a in s.shapes:
+            if None in (a.left,a.top,a.width,a.height):
+                errors.append([i,a.name,"unknown bounds"])
+            elif min(a.left,a.top,w-a.left-a.width,h-a.top-a.height)<-1270:
+                errors.append([i,a.name,"outside"])
+    return errors
+
+
+def changes(before,after):
+    """Compare aligned slides. Object IDs are local to one slide."""
+    out=[]
+    def add(i,key,a,b):
+        fields=sorted(k for k in set(a)|set(b) if a.get(k)!=b.get(k))
+        if fields:
+            out.append(dict(page=i,id=key,fields=fields,
+                            before={k:a.get(k) for k in fields},after={k:b.get(k) for k in fields}))
+    from itertools import zip_longest
+    for i,(a,b) in enumerate(zip_longest(before["slides"],after["slides"],fillvalue={}),1):
+        add(i,"slide",{k:v for k,v in a.items() if k!="objects"},
+            {k:v for k,v in b.items() if k!="objects"})
+        x,y=({o["id"]:o for o in r.get("objects",[])} for r in (a,b))
+        for key in sorted(set(x)|set(y)):
+            add(i,key,x.get(key,{}),y.get(key,{}))
+    return out
+
+
