@@ -5,6 +5,10 @@ description: 按科研工单生成或局部编辑可编辑学术 PPT，绑定论
 
 # 工单驱动的学术演示修订
 
+## 先交付可打开的完整初稿，再迭代
+先读执行环境、真实输入和 GUIDE.md。依现场工单选择路径：生成或强制迁移用 adapt.py，保留页序的局部编辑用 edit.py，收尾用 proof.py。先做独立页级基准再生成。计划字段包括每页叙事角色、主张、来源、预期文字、图号、数据、秒数、讲稿、限制和修改依据。向 audit.py 单独传入的可选计划是 slides 数组，向其余脚本传完整对象。不要把示例文字写入正式成果。工具不适用时改工作区副本并执行，不能只交方案。
+必须交付 /app/output/presentation.pptx、由该版本实际导出的 PDF、计划与来源时间变更记录、/app/output/result.json。现场契约优先。每页 content_map 回链 claim、source_file、locator、原始证据、改写、图表对象和讲稿；记录受众、时长、全材料覆盖与不确定性。compliance_checks 写出要求值、实测值、证据路径和判定。exceptions 中区分材料缺失、不可判定与执行失败。每次改动后重导 PDF，禁止沿用旧预览。
+
 ## 先确定编辑范围
 按下方执行环境要求读原件，尤其 material.json、artifacts/slide-workorder.json、target-template.pptx、starting-deck.pptx。先确认 mode 和指令优先级。建立任务矩阵，每行含工单原句、作用页与对象、允许变化、必须保留、验收证据。把精确总页数、语言、时长、受众、原始材料覆盖和不确定性规则列为硬约束。不要把公开示例当成正式输入。
 
@@ -30,5 +34,4 @@ description: 按科研工单生成或局部编辑可编辑学术 PPT，绑定论
 
 写 result.json，顶层 case_id 原值及 output_contract 的全部键，类型、相对路径和命名逐项照办。按允许结构记录逐页来源、变化、未决项、实际运行版本、输入输出摘要哈希、耗时和复跑命令。没有扩展字段时放入允许的附件或备注。回读 JSON，逐条解引用，验证 ZIP、页序、可编辑对象和真实预览。不要把检查脚本无警报等同于内容正确。
 
-## 最小调用示例（虚构，仅说明接口）
-给 Agent 本 Skill、模板 T.pptx 和任务“面向组会，1 页 40 秒”。工作区 plan.json 示例为 [{"page":1,"must":["12 ms"],"avoid":["12 s"],"cite":"表2","notes":true}]。运行 python audit.py talk.pptx inventory.json plan.json。示意输出 issues 为 [] 表示指定文本与备注条件满足。must 和 avoid 仅查可编辑文本及表格，cite 也查备注，layout 可填清单中版式部件路径。计划应覆盖每一页。图内文字、图表数据、继承字段、组内坐标变换须另查。
+
