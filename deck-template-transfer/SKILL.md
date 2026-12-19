@@ -5,6 +5,9 @@ description: 将论文或已有学术演示迁移到指定 PPTX 模板，保留�
 
 # 从目标母版出发迁移
 
+## 首轮执行顺序
+先读 GUIDE.md，按现场材料实际执行清点、迁移、导出和回读。重点找 material.json、artifacts/slide-workorder.json、完整原件与实际契约。先从原件制作独立核对基准，再填 plan.json。运行 adapt.py 和 proof.py，检查每条 issues 与 unmapped_review。交付真实的 presentation.pptx、从它导出的 PDF 和工单所需附件。严禁只交计划。默认输出路径以当前工单为准。audit.py 独立使用时第三参数为 plan.json 中的 slides 数组，不能直接传整个对象。
+
 ## 冻结输入和内容
 按下方环境要求读齐 case、材料、工单、原始论文、target-template.pptx 和适用的 starting-deck.pptx。区别新建与迁移。记录实际页数、总时长、允许重排范围、不能删改的页/备注/对象和模板例外。对原稿和模板先运行 audit 并渲染。论文逐页读文字和图表，核对补充材料，保留各文件用途和未用理由。建立两张表：
 - 每页原始对象 → 输出页和对象，记录原文、单位、图号、图片哈希、表格行列、公式、链接、备注、允许操作、证据页码或章节。迁移后逐项追踪，不凭缩略图猜数据。来源冲突列成未决项。
@@ -32,5 +35,4 @@ description: 将论文或已有学术演示迁移到指定 PPTX 模板，保留�
 
 写 result.json，顶层 case_id 原值及 output_contract 的全部键，类型、相对路径和命名逐项照办。按允许结构记录逐页来源、变化、未决项、实际运行版本、输入输出摘要哈希、耗时和复跑命令。没有扩展字段时放入允许的附件或备注。回读 JSON，逐条解引用，验证 ZIP、页序、可编辑对象和真实预览。不要把检查脚本无警报等同于内容正确。
 
-## 最小调用示例（虚构，仅说明接口）
-给 Agent 本 Skill、模板 T.pptx 和任务“面向组会，1 页 40 秒”。工作区 plan.json 示例为 [{"page":1,"must":["12 ms"],"avoid":["12 s"],"cite":"表2","notes":true}]。运行 python audit.py talk.pptx inventory.json plan.json。示意输出 issues 为 [] 表示指定文本与备注条件满足。must 和 avoid 仅查可编辑文本及表格，cite 也查备注，layout 可填清单中版式部件路径。计划应覆盖每一页。图内文字、图表数据、继承字段、组内坐标变换须另查。
+
